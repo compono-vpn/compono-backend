@@ -225,6 +225,7 @@ jobs:
           IS_STAGE: ${{ needs.version.outputs.is_stage }}
           GH_PAT: ${{ secrets.GH_PAT }}
         run: |
+          command -v jq >/dev/null 2>&1 || apk add --no-cache jq >/dev/null 2>&1 || { apt-get update -qq >/dev/null && apt-get install -y -qq jq >/dev/null; }
           set -eu
           if ! curl -fsS -H "Authorization: token $GH_PAT" -H "Accept: application/vnd.github.raw" \
               "https://api.github.com/repos/bdfts/argocd/contents/compono-backend/prod.values.yaml?ref=master" \
@@ -235,10 +236,10 @@ jobs:
           dispatch() {
             body=$(printf '{"event_type":"%s","client_payload":%s}' "$1" "$(printf '%s' "$2" | sed "s/@TAG@/$VERSION/g")")
             code=$(curl -sS -o /tmp/out -w '%{http_code}' -X POST \
-              -H "Authorization: token $GH_PAT" \
-              -H "Accept: application/vnd.github+json" \
-              https://api.github.com/repos/bdfts/argocd/dispatches \
-              -d "$body")
+              -H "Authorization: token ${{ secrets.ARGOCD_DISPATCH_TOKEN }}" \
+              -H "Content-Type: application/json" \
+              https://git.bdtfs.com/api/v1/repos/bdfts/argocd/actions/workflows/update-tag.yml/dispatches \
+              -d "$(printf '%s' "$body" | jq -c '{ref:"master",inputs:{event:.event_type,payload:(.client_payload|tojson)}}')")
             echo "$1 -> HTTP $code"
             [ "$code" = "204" ]
           }
