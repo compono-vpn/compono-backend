@@ -23,7 +23,7 @@ env:
   OWNER: compono-vpn
 
 jobs:
-  typecheck:
+  check:
     runs-on: docker
     container:
       image: node:24-bookworm
@@ -32,57 +32,13 @@ jobs:
         run: |
           git clone "https://${{ secrets.REGISTRY_USER }}:${{ secrets.REGISTRY_TOKEN }}@git.bdtfs.com/${GITHUB_REPOSITORY}.git" .
           if [ -n "${GITHUB_HEAD_REF:-}" ]; then git checkout -q "origin/${GITHUB_HEAD_REF}"; else git checkout -q "$GITHUB_SHA"; fi
-      - name: npm ci
-        run: npm ci
-      - name: npm run migrate-generate
-        run: npm run migrate:generate
-      - name: npx tsc --noEmit -p tsconfig.json
-        run: npx tsc --noEmit -p tsconfig.json
-
-  lint:
-    runs-on: docker
-    container:
-      image: node:24-bookworm
-    steps:
-      - name: checkout
-        run: |
-          git clone "https://${{ secrets.REGISTRY_USER }}:${{ secrets.REGISTRY_TOKEN }}@git.bdtfs.com/${GITHUB_REPOSITORY}.git" .
-          if [ -n "${GITHUB_HEAD_REF:-}" ]; then git checkout -q "origin/${GITHUB_HEAD_REF}"; else git checkout -q "$GITHUB_SHA"; fi
-      - name: npm ci
-        run: npm ci
-      - name: npm run migrate-generate
-        run: npm run migrate:generate
-      - name: npm run lint
-        run: npm run lint
-
-  test:
-    runs-on: docker
-    container:
-      image: node:24-bookworm
-    steps:
-      - name: checkout
-        run: |
-          git clone "https://${{ secrets.REGISTRY_USER }}:${{ secrets.REGISTRY_TOKEN }}@git.bdtfs.com/${GITHUB_REPOSITORY}.git" .
-          if [ -n "${GITHUB_HEAD_REF:-}" ]; then git checkout -q "origin/${GITHUB_HEAD_REF}"; else git checkout -q "$GITHUB_SHA"; fi
-      - name: npm ci
-        run: npm ci
-      - name: npm run migrate-generate
-        run: npm run migrate:generate
-      - name: npx ts-node --transpile-only -P tsconfig
-        run: npx ts-node --transpile-only -P tsconfig.json src/modules/nodes/utils/reconcile-diff.test.ts
-      - name: npx ts-node --transpile-only -P tsconfig
-        run: npx ts-node --transpile-only -P tsconfig.json src/common/utils/network/is-trusted-internal-source.test.ts
-      - name: npx ts-node --transpile-only -P tsconfig
-        run: npx ts-node --transpile-only -P tsconfig.json src/modules/subscription-template/generators/xray.generator.service.test.ts
-      - name: npx ts-node -r tsconfig-paths-register -
-        run: npx ts-node -r tsconfig-paths/register --transpile-only -P tsconfig.json src/common/helpers/xray-config/xray-config.validator.test.ts
-      - name: npx ts-node --transpile-only -P tsconfig
-        run: npx ts-node --transpile-only -P tsconfig.json src/common/database/build-database-url.test.ts
+      - name: checks
+        run: bash scripts/check.sh
 
   version:
     runs-on: docker
     if: github.event_name != 'pull_request'
-    needs: [typecheck, lint, test]
+    needs: [check]
     container:
       image: docker:27-cli
     outputs:

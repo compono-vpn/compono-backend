@@ -1,0 +1,7 @@
+\.claude/.* @anton
+\.forgejo/.* @anton
+\.github/.* @anton
+scripts/check\.sh @anton
+CODEOWNERS @anton
+REVIEW\.md @anton
+CLAUDE\.md @anton
