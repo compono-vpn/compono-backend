@@ -195,6 +195,15 @@ changes into it.
       regeneration (`-generate` mode of the same CLI) in the same window,
       don't just merge this repo and let the daily cron discover it later.
 
+### Panel start keeps other apps' Redis keys (2026-12-27)
+
+- Upstream's seed (`prisma/seed/config.seed.ts`, `clearRedis`) runs `FLUSHDB` on
+  every start. In production the Telegram bot shares that database, so each
+  panel restart erased its reminders, open dialogs and task queue. The seed now
+  removes only the panel's own prefixes
+  (`src/common/utils/clear-own-redis-keys.ts`). If a rebase adds a new key
+  prefix, add it there.
+
 ### Known follow-ups (not implemented in this pass — flagged for a future issue)
 
 - The `isTrustedInternalSource()` tightening (BDT-403) narrows the trusted

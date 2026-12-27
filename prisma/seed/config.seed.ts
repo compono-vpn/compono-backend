@@ -9,7 +9,7 @@ import dayjs from 'dayjs';
 import _ from 'lodash';
 
 import { generateJwtKeypair, generateMasterCerts } from '@common/utils/certs/generate-certs.util';
-import { getRedisConnectionOptions } from '@common/utils';
+import { clearOwnRedisKeys, getRedisConnectionOptions } from '@common/utils';
 import { XRayConfig } from '@common/helpers/xray-config';
 import {
     CustomRemarksSchema,
@@ -1011,10 +1011,10 @@ async function clearRedis() {
             password: process.env.REDIS_PASSWORD || undefined,
         });
 
-        await redis.flushdb();
+        const removed = await clearOwnRedisKeys(redis);
         await redis.quit();
 
-        consola.success('Redis cleared successfully!');
+        consola.success(`Redis cleared, ${removed} own keys removed`);
     } catch (error) {
         consola.error('Redis clearing error:', error);
 

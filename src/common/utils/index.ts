@@ -1,4 +1,5 @@
 export * from './certs';
+export * from './clear-own-redis-keys';
 export * from './convert-type';
 export * from './get-date-range-array.util';
 export * from './get-redis-connection-options';
