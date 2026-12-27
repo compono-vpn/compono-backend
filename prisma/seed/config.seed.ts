@@ -998,8 +998,10 @@ async function checkDatabaseConnection() {
 async function clearRedis() {
     consola.start('Clearing Redis...');
 
+    let redis: Redis | undefined;
+
     try {
-        const redis = new Redis({
+        redis = new Redis({
             ...getRedisConnectionOptions(
                 process.env.REDIS_SOCKET,
                 process.env.REDIS_HOST,
@@ -1012,13 +1014,15 @@ async function clearRedis() {
         });
 
         const removed = await clearOwnRedisKeys(redis);
-        await redis.quit();
 
         consola.success(`Redis cleared, ${removed} own keys removed`);
     } catch (error) {
         consola.error('Redis clearing error:', error);
 
         consola.warn('Continuing without Redis clearing...');
+    } finally {
+        // An open client keeps reconnecting, and the start would wait for it forever.
+        redis?.disconnect();
     }
 }
 
