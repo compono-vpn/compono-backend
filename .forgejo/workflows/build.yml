@@ -143,11 +143,17 @@ jobs:
           if [ "${IS_STAGE}" != "true" ]; then tags="$tags latest"; fi
           tagflags=""
           for t in $tags; do tagflags="$tagflags -t ${local_ref}:${t}"; done
-          docker build --platform linux/amd64 \
+          n=0
+          until docker build --platform linux/amd64 \
             -f "ci.Dockerfile" \
             --build-arg "GIT_HASH=${SHA_SHORT}" \
             $tagflags \
-            "."
+            "."; do
+            n=$((n + 1))
+            [ "$n" -ge 3 ] && { echo "build failed after ${n} attempts"; exit 1; }
+            echo "build failed, retry ${n}"
+            sleep $((n * 15))
+          done
 
           socat TCP-LISTEN:5000,bind=127.0.0.1,fork,reuseaddr TCP:forgejo.forgejo.svc.cluster.local:3000 &
           sleep 2
