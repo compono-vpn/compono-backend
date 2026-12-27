@@ -72,6 +72,12 @@ The native Hysteria2 backport adds one nullable host column,
 node-local TLS leaf-certificate fingerprint into generated `hysteria2://`
 links. The migration is additive and passes compono-api's schema-drift guard.
 
+### Squads for the smaller plans (COM-227)
+
+`prisma/migrations/20261227150000_plan_squads` adds two rows to `internal_squads`,
+copies of the default squad that hide some countries. Data only, no schema
+change. A host added later has to be excluded from them by hand.
+
 #### Native Hysteria2 compatibility backport
 
 Compono deliberately remains on the 2.6.1 backend schema: a trial rebase onto
