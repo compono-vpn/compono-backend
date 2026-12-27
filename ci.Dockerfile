@@ -8,7 +8,7 @@ COPY prisma ./prisma
 COPY prisma.config.ts ./prisma.config.ts
 COPY patches ./patches
 
-RUN npm ci
+RUN for n in 1 2 3; do npm ci --fetch-retries=5 && exit 0; sleep $((n * 5)); done; exit 1
 
 COPY . .
 
@@ -51,8 +51,7 @@ COPY libs ./libs
 COPY ecosystem.config.js ./
 COPY docker-entrypoint.sh ./
 
-RUN npm install pm2 -g \
-    && npm link
+RUN for n in 1 2 3; do npm install pm2 -g --fetch-retries=5 && npm link && exit 0; sleep $((n * 5)); done; exit 1
 
 ENTRYPOINT [ "/bin/sh", "docker-entrypoint.sh" ]
 
