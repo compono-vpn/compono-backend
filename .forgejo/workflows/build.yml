@@ -30,7 +30,7 @@ jobs:
     steps:
       - name: checkout
         run: |
-          git clone "https://${{ secrets.REGISTRY_USER }}:${{ secrets.REGISTRY_TOKEN }}@git.bdtfs.com/${GITHUB_REPOSITORY}.git" .
+          git clone "https://x-access-token:${{ github.token }}@git.bdtfs.com/${GITHUB_REPOSITORY}.git" .
           if [ -n "${GITHUB_HEAD_REF:-}" ]; then git checkout -q "origin/${GITHUB_HEAD_REF}"; else git checkout -q "$GITHUB_SHA"; fi
       - name: checks
         run: bash scripts/check.sh
@@ -52,7 +52,7 @@ jobs:
 
       - name: checkout
         run: |
-          git clone "https://${{ secrets.REGISTRY_USER }}:${{ secrets.REGISTRY_TOKEN }}@git.bdtfs.com/${GITHUB_REPOSITORY}.git" .
+          git clone "https://x-access-token:${{ github.token }}@git.bdtfs.com/${GITHUB_REPOSITORY}.git" .
           git checkout -q "$GITHUB_SHA"
           git fetch --tags --force --quiet
 
@@ -127,7 +127,7 @@ jobs:
 
       - name: checkout
         run: |
-          git clone "https://${{ secrets.REGISTRY_USER }}:${{ secrets.REGISTRY_TOKEN }}@git.bdtfs.com/${GITHUB_REPOSITORY}.git" .
+          git clone "https://x-access-token:${{ github.token }}@git.bdtfs.com/${GITHUB_REPOSITORY}.git" .
           git checkout -q "$GITHUB_SHA"
 
       - name: build and push compono-backend
