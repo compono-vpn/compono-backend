@@ -76,7 +76,8 @@ links. The migration is additive and passes compono-api's schema-drift guard.
 
 `prisma/migrations/20261227150000_plan_squads` adds two rows to `internal_squads`,
 copies of the default squad that hide some countries. Data only, no schema
-change. A host added later has to be excluded from them by hand.
+change. A host added later has to be excluded from them by hand. An inbound
+or a host exclusion added to the default squad has to be added to them too.
 
 #### Native Hysteria2 compatibility backport
 

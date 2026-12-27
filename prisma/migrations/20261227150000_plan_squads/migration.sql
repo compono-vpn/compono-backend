@@ -41,6 +41,10 @@ BEGIN
         SELECT squad."name" || ' shows: ' || COALESCE(STRING_AGG(host."remark", ', ' ORDER BY host."view_position"), 'nothing')
         FROM "internal_squads" squad
         LEFT JOIN "hosts" host ON NOT host."is_disabled" AND NOT host."is_hidden"
+            AND (host."config_profile_inbound_uuid" IS NULL OR host."config_profile_inbound_uuid" IN (
+                SELECT inbound."inbound_uuid" FROM "internal_squad_inbounds" inbound
+                WHERE inbound."internal_squad_uuid" = squad."uuid"
+            ))
             AND NOT EXISTS (
                 SELECT 1 FROM "internal_squad_host_exclusions" hidden
                 WHERE hidden."squad_uuid" = squad."uuid" AND hidden."host_uuid" = host."uuid"
